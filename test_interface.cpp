@@ -1,84 +1,38 @@
-#include <iostream>
 #include <cassert>
-#include <fstream>
-#include <stdexcept>
-#include "interface.h"
+#include <iostream>
+#include "../interface.h"
 
-void test_help() {
+void run_test_interface() {
     Interface ui;
-    Params p;
-    char* argv[] = {(char*)"client", (char*)"-h"};
-    assert(ui.parseArgs(2, argv, p) == false);
-    std::cout << "[OK] Тест 1: Вызов справки (-h)\n";
-}
 
-void test_valid_args() {
-    Interface ui;
-    Params p;
-    char* argv[] = {(char*)"client", (char*)"-i", (char*)"input.txt", (char*)"-o", (char*)"out.bin"};
-    assert(ui.parseArgs(5, argv, p) == true);
-    assert(p.inFile == "input.txt");
-    assert(p.outFile == "out.bin");
-    std::cout << "[OK] Тест 2: Корректные параметры\n";
-}
+    // T01: Справка (-h)
+    Params p1;
+    char* argv1[] = {(char*)"client", (char*)"-h"};
+    assert(ui.parseArgs(2, argv1, p1) == false);
 
-void test_missing_args() {
-    Interface ui;
-    Params p;
-    char* argv[] = {(char*)"client", (char*)"-i", (char*)"input.txt"};
-    assert(ui.parseArgs(3, argv, p) == false);
-    std::cout << "[OK] Тест 3: Отсутствие обязательного параметра\n";
-}
-void test_unknown_arg() {
-    Interface ui;
-    Params p;
-    char* argv[] = {(char*)"client", (char*)"-i", (char*)"input.txt", (char*)"-o", (char*)"out.bin", (char*)"-x"};
-    // Парсер просто проигнорирует неизвестный параметр -x, но обязательные прочитает
-    assert(ui.parseArgs(6, argv, p) == true);
-    std::cout << "[OK] Тест 4: Неизвестный параметр игнорируется\n";
-}
+    // T02: Корректные обязательные параметры (-i, -o)
+    Params p2;
+    char* argv2[] = {(char*)"client", (char*)"-i", (char*)"in.txt", (char*)"-o", (char*)"out.bin"};
+    assert(ui.parseArgs(5, argv2, p2) == true);
+    assert(p2.inFile == "in.txt");
+    assert(p2.outFile == "out.bin");
 
-void test_read_file() {
-    // Создаем временный файл для теста
-    std::ofstream out("test_input.txt");
-    out << "1\n2 1.5 2.5\n";
-    out.close();
+    // T03: Отсутствие обязательного -o
+    Params p3;
+    char* argv3[] = {(char*)"client", (char*)"-i", (char*)"in.txt"};
+    assert(ui.parseArgs(3, argv3, p3) == false);
 
-    std::ifstream in("test_input.txt");
-    assert(in.is_open());
-    int count;
-    in >> count;
-    assert(count == 1);
-    in.close();
-    std::remove("test_input.txt");
-    std::cout << "[OK] Тест 5: Чтение тестового файла\n";
-}
+    // T04: Параметр -u (логин)
+    Params p4;
+    char* argv4[] = {(char*)"client", (char*)"-i", (char*)"in.txt", (char*)"-o", (char*)"out.bin", (char*)"-u", (char*)"daria"};
+    assert(ui.parseArgs(7, argv4, p4) == true);
+    assert(p4.login == "daria");
 
-void test_missing_file() {
-    std::ifstream in("no_such_file.txt");
-    assert(!in.is_open());
-    std::cout << "[OK] Тест 6: Обработка отсутствующего файла\n";
-}
-void test_sha1_logic() {
-    // Проверяем, что строка хеша формируется корректно (проверка длины SHA-1)
-    // (В реальном коде функция sha1 вынесена в main.cpp, здесь мы просто имитируем логику)
-    std::string salt = "4F9C429F5C6884DB726445BE";
-    std::string password = "SupErP@$$w0rd";
-    std::string to_hash = salt + password;
-    assert(to_hash.length() == 37); 
-    std::cout << "[OK] Тест 7: Формирование строки для SHA-1\n";
-}
+    // T05: Параметр -p (порт)
+    Params p5;
+    char* argv5[] = {(char*)"client", (char*)"-i", (char*)"in.txt", (char*)"-o", (char*)"out.bin", (char*)"-p", (char*)"8080"};
+    assert(ui.parseArgs(7, argv5, p5) == true);
+    assert(p5.port == 8080);
 
-int main() {
-    std::cout << "Запуск модульных тестов...\n";
-    test_help();
-    test_valid_args();
-    test_missing_args();
-    test_unknown_arg();
-    test_read_file();
-    test_missing_file();
-    test_sha1_logic();
-    std::cout << "Все тесты (7/7) пройдены успешно!\n";
-    return 0;
+    std::cout << "[OK] Модуль Interface: 5/5 тестов пройдены\n";
 }
-

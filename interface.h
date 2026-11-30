@@ -4,8 +4,8 @@
 struct Params {
     std::string host = "127.0.0.1";
     int port = 33333;
-    std::string inFile;
-    std::string outFile;
+    std::string inFile = "";
+    std::string outFile = "";
     std::string login = "user";
     std::string password = "pass";
 };

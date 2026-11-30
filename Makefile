@@ -1,26 +1,23 @@
 CXX = g++
-CXXFLAGS = -std=c++17 -Wall -Wextra
+CXXFLAGS = -std=c++17 -Wall -Wextra -I.
 LDLIBS = -lssl -lcrypto
 
 TARGET = client
-OBJS = main.o interface.o
+OBJS = main.o interface.o data_reader.o crypto.o
 
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
 	$(CXX) $(CXXFLAGS) -o $(TARGET) $(OBJS) $(LDLIBS)
 
-main.o: main.cpp interface.h
-	$(CXX) $(CXXFLAGS) -c main.cpp
+%.o: %.cpp
+	$(CXX) $(CXXFLAGS) -c $<
 
-interface.o: interface.cpp interface.h
-	$(CXX) $(CXXFLAGS) -c interface.cpp
+test_runner: tests/test_runner.cpp tests/test_interface.cpp tests/test_reader.cpp tests/test_crypto.cpp interface.o data_reader.o crypto.o
+	$(CXX) $(CXXFLAGS) -o test_runner tests/test_runner.cpp tests/test_interface.cpp tests/test_reader.cpp tests/test_crypto.cpp interface.o data_reader.o crypto.o $(LDLIBS)
+
+run_test: test_runner
+	./test_runner
 
 clean:
-	rm -f $(OBJS) $(TARGET)
-
-test: test_interface.cpp interface.cpp interface.h
-	$(CXX) $(CXXFLAGS) -o test_interface test_interface.cpp interface.cpp
-
-run_test: test
-	./test_interface
+	rm -f $(OBJS) $(TARGET) test_runner
